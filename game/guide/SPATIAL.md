@@ -1318,7 +1318,7 @@ Read `method` before comparing `nanos`.
 - `whole_pass` reuses the pass duration when only that producer drew.
 - `unsupported` leaves the pass intact and the range duration null. This applies without timestamp queries and to multisampled, tiled or integer-grid passes. Timed ranges use the same missing and unavailable statuses as passes.
 
-These are pass-boundary measurements. Splitting adds timestamp queries, attachment stores and loads, and can change overlap and scheduling. The first run includes the initial clear, if any. Keep the same selection across comparisons. Adding the durations cannot recover the original pass time. The frame digest and workload describe the instrumented commands. Omit `--gpu-producer` for the original batching and whole-scene timing.
+These are pass-boundary measurements. Splitting adds timestamp queries, attachment stores and loads, and can change overlap and scheduling. The first run includes the initial clear, if any. Keep the same selection across comparisons. Adding the durations cannot recover the original pass time. Storing and reloading intermediate colour can also change rounding. The frame digest and workload describe the instrumented commands. Omit `--gpu-producer` for pixel comparisons, original batching and whole-scene timing.
 
 ## Ship a Mac game
 
