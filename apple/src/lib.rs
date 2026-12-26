@@ -43,13 +43,7 @@ mod drive;
 #[cfg(not(exact_core_no_std))]
 #[doc(hidden)]
 pub mod identifiers;
-#[cfg(any(
-    exact_text_language,
-    all(
-        target_os = "macos",
-        not(any(exact_core_product, exact_no_scene_colours))
-    )
-))]
+#[cfg(any(exact_text_language, all(target_os = "macos", not(exact_core_product))))]
 mod language;
 #[cfg(not(exact_core_product))]
 #[doc(hidden)]
@@ -1097,6 +1091,11 @@ pub const ROUTES_LINKED: bool = cfg!(exact_apple_canvas) || core_product::ROUTES
 mod activities;
 #[cfg(any(exact_page, all(test, not(exact_core_product))))]
 mod page;
+#[cfg(all(
+    target_vendor = "apple",
+    any(exact_widget_values, all(test, not(exact_core_product)))
+))]
+mod widget_values;
 #[cfg(exact_host_appkit)]
 pub use core_product::PAGE_LINKED;
 

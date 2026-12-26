@@ -142,6 +142,8 @@ pub struct Command {
     pub gpu_timings: bool,
     /// Allow held profiling to stall when the timestamp pool fills.
     pub wait_for_gpu_slot: bool,
+    /// Registered producer names to isolate in diagnostic passes.
+    pub gpu_producers: Vec<String>,
     /// Each frame shown, whole and encoded as every host encodes it, a
     /// little-endian `u32` length before each: what a page's frames are compared with.
     pub frames: Option<PathBuf>,
@@ -164,7 +166,7 @@ pub struct Command {
     pub capture_at: Vec<u64>,
 }
 
-const USAGE: &str = "fix: use --held [--window] [--ticks N] [--input FILE] [--screenshot PNG] [--report JSON [--gpu-timings [--wait-for-gpu-slot]]] [--frames FILE] [--hash] [--save FILE] [--load FILE], --offscreen, --seconds T [--input FILE], --size WxH, --scale S";
+const USAGE: &str = "fix: use --held [--window] [--ticks N] [--input FILE] [--screenshot PNG] [--report JSON [--gpu-timings [--wait-for-gpu-slot] [--gpu-producer NAME]...]] [--frames FILE] [--hash] [--save FILE] [--load FILE], --offscreen, --seconds T [--input FILE], --size WxH, --scale S";
 
 impl Command {
     /// Reads the arguments after the program's name; refuses an unknown one.
@@ -201,6 +203,13 @@ impl Command {
                 "--screenshot" => c.screenshot = Some(value()?.into()),
                 "--gpu-timings" => c.gpu_timings = true,
                 "--wait-for-gpu-slot" => c.wait_for_gpu_slot = true,
+                "--gpu-producer" => {
+                    let name = value()?;
+                    if name.is_empty() || name.starts_with("--") {
+                        return Err(bad());
+                    }
+                    c.gpu_producers.push(name);
+                }
                 "--report" => c.report = Some(value()?.into()),
                 "--frames" => c.frames = Some(value()?.into()),
                 "--save" => c.save = Some(value()?.into()),
@@ -235,6 +244,11 @@ impl Command {
         }
         if c.wait_for_gpu_slot && !c.gpu_timings {
             return Err("--wait-for-gpu-slot needs timings; fix: add --gpu-timings".into());
+        }
+        if !c.gpu_producers.is_empty() && !c.gpu_timings {
+            return Err(
+                "--gpu-producer needs timestamps; fix: add --gpu-timings to a held report".into(),
+            );
         }
         if c.gpu_timings && (!c.held || c.report.is_none() || c.window) {
             return Err("--gpu-timings needs an offscreen held report; fix: use --held --report JSON and omit --window".into());
