@@ -487,6 +487,7 @@ pub(crate) fn run_on_by<G: Game>(
     }
     let mut draw = |world: &mut World, phase: f32, read: bool, history: &mut History| {
         let mut render_workload = None;
+        let mut slot_wait = command.wait_for_gpu_slot.then_some(Duration::ZERO);
         let (mut frame, tick) = (None, now(world));
         let (deadline, skips) = (
             time.now() + Duration::from_secs(10),
@@ -494,6 +495,9 @@ pub(crate) fn run_on_by<G: Game>(
         );
         while time.now() < deadline {
             if skips || world.display.ready()? {
+                if let Some(wait) = &mut slot_wait {
+                    *wait += world.display.wait_for_gpu_slot()?;
+                }
                 let shown = world.draw(phase, read, &mut |f| {
                     frame.get_or_insert(digest(f));
                     if read && command.report.is_some() {
@@ -508,6 +512,7 @@ pub(crate) fn run_on_by<G: Game>(
                                 times,
                                 world.session.take_pass_names(),
                                 world.display.pass_times(),
+                                slot_wait,
                             );
                         }
                         history
