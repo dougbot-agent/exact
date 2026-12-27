@@ -1323,6 +1323,8 @@ cargo run --release --manifest-path game/Cargo.toml -p exact-game-storm --exampl
   --gpu-timings --wait-for-gpu-slot --gpu-producer procedural-terrain
 ```
 
+`--wait-for-gpu-slot` can stall the host, so this run cannot measure frame cadence. If a range reports `"reason":"slots_exhausted"`, the draw ran without a free timestamp slot. This can happen even with waiting enabled.
+
 Find `post.scene` in each frame’s `gpu_timings.passes`. Its `producer_ranges` lists the selected runs in draw order. Identify a run by generation, submission, original pass number and `range`. This zero-based index counts where producers first bind their draw state, so a selection can skip numbers. Each run carries the registration index (`producer_id`) and name (`producer`). A producer can recur after another producer’s draws. A name selects every registration with that name. Unknown names are refused and a producer that drew nothing has no range.
 
 Check `samples` on the range. It gives the actual sample count for that pass. For example, `post.scene` uses four in this fixture while the depth prepass uses one. Read `method` before comparing `nanos`.
